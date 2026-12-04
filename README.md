@@ -14,7 +14,7 @@
 OpenTofu and Terraform modules that describe an **OpenStack tenant in a single declarative model**, on any OpenStack cloud, public or private, **with a member role on the project only**: networks, routers, security groups, server groups, instances, volumes, floating IPs, Octavia load balancers and Designate DNS. Objects owned elsewhere (shared networks, security groups, DNS zones, volumes) are **adopted** instead of recreated.
 
 > [!NOTE]
-> **`v0.1.x`: the tenant layers.** Tested with mocked providers on OpenTofu and Terraform, on a private OpenStack 2025.1 cloud, and in production-like use by [openstack-multitenant-reference](https://github.com/CyprisTech/openstack-multitenant-reference) ([test report](docs/testing.md)). The admin-level foundation (`cloud-baseline`) is developed in a separate repository, `terraform-openstack-cloud-baseline`; the public cloud run is pending (see [testing](docs/testing.md#public-cloud-ovhcloud-public-cloud-region-bhs5-october-2026)). Before `v1.0.0`, minor versions may change the interface; the [changelog](CHANGELOG.md) gives migration notes.
+> **`v0.1.x`: the tenant layers.** Tested with mocked providers on OpenTofu and Terraform, on a private OpenStack 2025.1 cloud, and in production-like use by [openstack-landing-zone](https://github.com/CyprisTech/openstack-landing-zone) ([test report](docs/testing.md)). The admin-level foundation (`cloud-baseline`) is developed in a separate repository, `terraform-openstack-cloud-baseline`; the public cloud run is pending (see [testing](docs/testing.md#public-cloud-ovhcloud-public-cloud-region-bhs5-october-2026)). Before `v1.0.0`, minor versions may change the interface; the [changelog](CHANGELOG.md) gives migration notes.
 
 ## Table of contents
 
@@ -46,8 +46,8 @@ OpenTofu and Terraform modules that describe an **OpenStack tenant in a single d
 |---|---|---|
 | **One plan, no `-target`** | Every `for_each` key comes from the input, never from an ID known after apply | 43 mocked test runs on OpenTofu and Terraform; empty plan after apply on a real cloud, 5 stages and the `three-tier-ha` example ([testing](docs/testing.md)) |
 | **Member role is enough** | Resources go to the project of the credentials; nothing reads other projects | Every integration run uses a project-scoped application credential (`member`, `load-balancer_member`) |
-| **Adoption instead of recreation** | `existing` by ID (even created in the same apply) or by name | Stages 03 and 04 (shared DNS zone, shared security group); [openstack-multitenant-reference](https://github.com/CyprisTech/openstack-multitenant-reference) adopts shared networks and zones in every stack |
-| **Composable** | Provider-neutral output contract ([ADR-0002](docs/adr/0002-output-contract.md)) | [openstack-multitenant-reference](https://github.com/CyprisTech/openstack-multitenant-reference): four tenants, a public entry point and a Kubernetes cluster built on the composite, reachability matrix 43/43 |
+| **Adoption instead of recreation** | `existing` by ID (even created in the same apply) or by name | Stages 03 and 04 (shared DNS zone, shared security group); [openstack-landing-zone](https://github.com/CyprisTech/openstack-landing-zone) adopts shared networks and zones in every stack |
+| **Composable** | Provider-neutral output contract ([ADR-0002](docs/adr/0002-output-contract.md)) | [openstack-landing-zone](https://github.com/CyprisTech/openstack-landing-zone): four tenants, a public entry point and a Kubernetes cluster built on the composite, reachability matrix 43/43 |
 | **Real clouds, not only mocks** | Integration tests on a real cloud before every release | Two cloud-side defects found and fixed before `v0.1.0`, invisible to mocked tests ([testing](docs/testing.md#defects-found-by-the-integration-tests)) |
 
 ## Features
@@ -165,7 +165,7 @@ The [examples](examples/README.md) are complete root configurations, validated i
 | [`three-tier-ha`](examples/three-tier-ha) | Isolated tiers, bastion, load balancer, anti-affinity, data volumes, with the trade-offs explained; applied on a real cloud |
 | [`building-blocks`](examples/building-blocks) | The building blocks used directly, without the composite |
 
-A complete multi-tenant architecture built on this module is [openstack-multitenant-reference](https://github.com/CyprisTech/openstack-multitenant-reference). Every attribute of the model is documented in the [tenant model reference](docs/tenant-model.md).
+A complete multi-tenant architecture built on this module is [openstack-landing-zone](https://github.com/CyprisTech/openstack-landing-zone). Every attribute of the model is documented in the [tenant model reference](docs/tenant-model.md).
 
 ## Requirements and compatibility
 

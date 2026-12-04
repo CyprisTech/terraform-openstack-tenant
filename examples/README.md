@@ -28,4 +28,4 @@ tofu destroy
 
 Adapt names (external network, flavors, images, availability zones) to your cloud: they differ between providers. Before the first apply on a new cloud, read [real-cloud pitfalls](../docs/pitfalls.md).
 
-A complete multi-tenant architecture built on the composite is [openstack-multitenant-reference](https://github.com/CyprisTech/openstack-multitenant-reference).
+A complete multi-tenant architecture built on the composite is [openstack-landing-zone](https://github.com/CyprisTech/openstack-landing-zone).

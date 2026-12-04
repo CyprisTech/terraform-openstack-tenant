@@ -1,6 +1,6 @@
 # Project lifecycle
 
-How changes, releases, decisions and support are handled. It applies to this repository and to [openstack-multitenant-reference](https://github.com/CyprisTech/openstack-multitenant-reference), which follow the same rules.
+How changes, releases, decisions and support are handled. It applies to this repository and to [openstack-landing-zone](https://github.com/CyprisTech/openstack-landing-zone), which follow the same rules.
 
 ## Versions
 
@@ -33,7 +33,7 @@ Release gates, all required:
 | Integration stages on the reference cloud: apply, **empty plan after apply**, destroy, no leftover | stages touched by the change | all stages and `three-tier-ha` |
 | Changelog dated, with migration notes when needed; README compatibility table and roadmap updated | ✅ | ✅ |
 | ADRs of the release marked *Accepted* | ✅ | ✅ |
-| Downstream check: [openstack-multitenant-reference](https://github.com/CyprisTech/openstack-multitenant-reference) validates against the release candidate | when the outputs or a used input change | ✅ |
+| Downstream check: [openstack-landing-zone](https://github.com/CyprisTech/openstack-landing-zone) validates against the release candidate | when the outputs or a used input change | ✅ |
 
 Steps:
 

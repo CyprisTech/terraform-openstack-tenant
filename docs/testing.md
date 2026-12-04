@@ -34,7 +34,7 @@ Mocked tests cannot see how a real cloud and the provider behave (attributes rea
 
 #### Router interfaces and routes (2026-10-31 and 2026-11-02, before `v0.1.4`)
 
-Used by [openstack-multitenant-reference](https://github.com/CyprisTech/openstack-multitenant-reference) on the same cloud, each stack in its own project: networks of a hub project shared by RBAC and joined by the tenants' routers through **interfaces**, routers without a gateway, **static routes** on the attached routers and on the hub's transit router. Full scenario in both of its plane modes, from empty projects: every plan empty after apply, end-to-end HTTPS and isolation tests passing, destroy without leftover. Mocked tests in `tests/network.tftest.hcl` on OpenTofu and Terraform.
+Used by [openstack-landing-zone](https://github.com/CyprisTech/openstack-landing-zone) on the same cloud, each stack in its own project: networks of a hub project shared by RBAC and joined by the tenants' routers through **interfaces**, routers without a gateway, **static routes** on the attached routers and on the hub's transit router. Full scenario in both of its plane modes, from empty projects: every plan empty after apply, end-to-end HTTPS and isolation tests passing, destroy without leftover. Mocked tests in `tests/network.tftest.hcl` on OpenTofu and Terraform.
 
 #### Example `three-tier-ha` (2026-10-26)
 
@@ -63,7 +63,7 @@ Read-only checks and plans already pass on this cloud: authentication with an ap
 
 ### Environment observations
 
-The observations below, and those of [openstack-multitenant-reference](https://github.com/CyprisTech/openstack-multitenant-reference/blob/main/docs/testing.md), are collected as guidance in [real-cloud pitfalls](pitfalls.md).
+The observations below, and those of [openstack-landing-zone](https://github.com/CyprisTech/openstack-landing-zone/blob/main/docs/testing.md), are collected as guidance in [real-cloud pitfalls](pitfalls.md).
 
 
 - Test subnets need DNS resolvers (`dns_nameservers`); without them cloud-init waits for package index timeouts for several minutes (first boot: 420 s without resolvers, 20 s with).

@@ -1,6 +1,6 @@
 # Real-cloud pitfalls
 
-Problems met on real OpenStack clouds while testing this module and [openstack-multitenant-reference](https://github.com/CyprisTech/openstack-multitenant-reference). None of them shows in a mocked test or a successful `plan`; most show as timeouts. Check them before the first apply on a new cloud.
+Problems met on real OpenStack clouds while testing this module and [openstack-landing-zone](https://github.com/CyprisTech/openstack-landing-zone). None of them shows in a mocked test or a successful `plan`; most show as timeouts. Check them before the first apply on a new cloud.
 
 | Symptom | Likely cause | Section |
 |---|---|---|

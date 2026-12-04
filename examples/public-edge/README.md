@@ -22,7 +22,7 @@ flowchart LR
 | Isolation | Proxies accept 80 and 443 only from the network of the load balancer. |
 | DNS | A records for the apex and `www` on the floating IP. |
 
-The proxies themselves (configuration, certificates) are out of scope. A complete entry point with Traefik, SNI routing and PROXY v2 to the backends is in [openstack-multitenant-reference](https://github.com/CyprisTech/openstack-multitenant-reference/tree/main/stacks/20-public-edge).
+The proxies themselves (configuration, certificates) are out of scope. A complete entry point with Traefik, SNI routing and PROXY v2 to the backends is in [openstack-landing-zone](https://github.com/CyprisTech/openstack-landing-zone/tree/main/stacks/20-public-edge).
 
 ## Run
 
