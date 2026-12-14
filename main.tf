@@ -17,11 +17,15 @@ locals {
   # Key -> ID (and name) resolution, for adopted and created objects alike.
   # ---------------------------------------------------------------------------
 
+  # The lookups of the adopted objects tolerate a missing data source instance (try): Terraform 1.9.0
+  # evaluates the data sources as empty objects while it destroys the resources of a test, and an index
+  # into them would fail there. In a plan or an apply the instances always exist (same keys), and a
+  # lookup that fails still fails in the data source itself.
   # Adopted objects only: used by the network and security group modules,
   # which cannot depend on their own outputs.
-  existing_network_ids        = { for k, n in local.ex.networks : k => data.openstack_networking_network_v2.existing[k].id }
-  existing_subnet_ids         = { for k, s in local.existing_subnets : k => s.id != null ? s.id : data.openstack_networking_subnet_v2.existing[k].id }
-  existing_security_group_ids = { for k, g in local.ex.security_groups : k => g.id != null ? g.id : data.openstack_networking_secgroup_v2.existing[k].id }
+  existing_network_ids        = { for k, n in local.ex.networks : k => try(data.openstack_networking_network_v2.existing[k].id, null) }
+  existing_subnet_ids         = { for k, s in local.existing_subnets : k => s.id != null ? s.id : try(data.openstack_networking_subnet_v2.existing[k].id, null) }
+  existing_security_group_ids = { for k, g in local.ex.security_groups : k => g.id != null ? g.id : try(data.openstack_networking_secgroup_v2.existing[k].id, null) }
 
   network_ids = merge(
     local.existing_network_ids,
@@ -29,7 +33,7 @@ locals {
   )
 
   # Floating IP pools are external networks given by name to Neutron.
-  network_names = { for k, n in local.ex.networks : k => data.openstack_networking_network_v2.existing[k].name }
+  network_names = { for k, n in local.ex.networks : k => try(data.openstack_networking_network_v2.existing[k].name, null) }
 
   subnet_ids = merge(
     local.existing_subnet_ids,
@@ -47,7 +51,7 @@ locals {
   )
 
   zone_ids = merge(
-    { for k, z in local.ex.dns_zones : k => z.id != null ? z.id : data.openstack_dns_zone_v2.existing[k].id },
+    { for k, z in local.ex.dns_zones : k => z.id != null ? z.id : try(data.openstack_dns_zone_v2.existing[k].id, null) },
     { for k, z in module.dns.zones : k => z.id },
   )
 
