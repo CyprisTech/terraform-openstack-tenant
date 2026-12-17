@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- The `check` of the server groups (v0.1.7) failed the mocked tests of a configuration that calls the module: a mocked provider returns no policy for the group, and the check compared it with the model. A group whose policy is not read back is no longer compared. Found by the tests of openstack-landing-zone.
+- The member addresses of a load balancer no longer fail with `Invalid index` while a destroy evaluates them after their instances are gone; a second destroy was needed (issue 8).
+
 ## [0.1.7] - 2026-12-17
 
 **Configurations deployed with an earlier version: run `scripts/migrate-gateway-attachment.py` on a saved plan before the first apply** (see the migration note under *Fixed*). Without it, the apply does not converge on a router that has routes.

@@ -227,7 +227,8 @@ check "server_group_policies" {
   assert {
     condition = alltrue([
       for k, g in local.t.server_groups :
-      toset(openstack_compute_servergroup_v2.this[k].policies) == toset([g.policy])
+      # Nothing read back yet (a mocked provider returns no policies): nothing to compare.
+      (openstack_compute_servergroup_v2.this[k].policies == null || toset(coalesce(openstack_compute_servergroup_v2.this[k].policies, [])) == toset([g.policy]))
       # Nova returns rules even when none was set (seen on a real cloud): compare
       # max_server_per_host only when the model sets it.
       && (g.max_server_per_host == null || try(openstack_compute_servergroup_v2.this[k].rules[0].max_server_per_host, null) == g.max_server_per_host)
@@ -313,7 +314,8 @@ module "loadbalancer" {
         monitor     = l.pool.monitor
         members = {
           for m in l.pool.members : m => {
-            address = module.instance[split(".", m)[0]].ports[split(".", m)[1]].ip
+            # try: while a destroy runs, the instances already gone are missing here (issue 8).
+            address = try(module.instance[split(".", m)[0]].ports[split(".", m)[1]].ip, null)
             subnet_id = local.subnet_ids[join("/", [
               local.instance_ports[split(".", m)[0]][split(".", m)[1]].network,
               local.instance_ports[split(".", m)[0]][split(".", m)[1]].subnet,
