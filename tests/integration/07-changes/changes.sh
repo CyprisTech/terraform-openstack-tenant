@@ -55,32 +55,23 @@ module "tenant" {
 OVR
   stage apply >/dev/null || { ko "deploy with $upgrade_from"; cleanup; }
   rm -f "$here/release_override.tf"
-  # The migration note of the CHANGELOG: without it, the old attachment of the
-  # gateway router is destroyed while the new one is created, Neutron refuses the
-  # second attachment of the router to the subnet, and a second apply completes.
-  # With UPGRADE_MOVED=1 (default), a moved block hands the existing interface (and
-  # its port, which holds the gateway address) to the new address: nothing changes.
-  if [[ "${UPGRADE_MOVED:-1}" == 1 ]]; then
-    cat >"$here/moved.tf" <<'MOVED'
-moved {
-  from = module.tenant.module.network["it07-app"].openstack_networking_router_interface_v2.this["a"]
-  to   = module.tenant.module.network["it07-app"].openstack_networking_router_interface_v2.gateway["main"]
-}
-MOVED
-    # The port stays: the moved interface uses it, and Neutron deletes it with the
-    # interface. A removed block cannot name a module instance, hence state rm.
-    (cd "$here" && "${TOOL:-tofu}" init -input=false >/dev/null && "${TOOL:-tofu}" workspace select "${OS_CLOUD:-tf-module-test}" >/dev/null &&
-      "${TOOL:-tofu}" state rm 'module.tenant.module.network["it07-app"].openstack_networking_port_v2.router["a"]' >/dev/null) ||
-      ko "state rm of the old gateway port"
+  # The migration of the CHANGELOG: scripts/migrate-gateway-attachment.py moves the gateway
+  # attachment in the state. Without it (UPGRADE_MIGRATE=0), the first apply destroys the old
+  # attachment while it creates the new one; Neutron refuses the second attachment of the router.
+  if [[ "${UPGRADE_MIGRATE:-1}" == 1 ]]; then
+    (cd "$here" && for v in $(compgen -e | grep '^OS_' || true); do [[ $v == OS_CLOUD ]] || unset "$v"; done &&
+      "${TOOL:-tofu}" init -input=false >/dev/null && "${TOOL:-tofu}" workspace select "${OS_CLOUD:-tf-module-test}" >/dev/null &&
+      OS_CLOUD="${OS_CLOUD:-tf-module-test}" "${TOOL:-tofu}" plan -input=false -var-file="$(ls ../env."${OS_CLOUD:-tf-module-test}".tfvars 2>/dev/null || echo ../env.tfvars)" -out=upgrade.tfplan >/dev/null &&
+      python3 ../../../scripts/migrate-gateway-attachment.py upgrade.tfplan --apply --tool "${TOOL:-tofu}"; rc=$?; rm -f upgrade.tfplan; exit $rc) ||
+      ko "migration of the gateway attachment"
   fi
-  echo "== 2 upgrade to this version (UPGRADE_MOVED=${UPGRADE_MOVED:-1})"
+  echo "== 2 upgrade to this version (UPGRADE_MIGRATE=${UPGRADE_MIGRATE:-1})"
   out=$(stage plan)
   grep -E '^Plan:|must be replaced|will be destroyed|will be created|has moved' <<<"$out" | sed 's/^/   /'
   if stage apply >/dev/null; then ok "upgrade in one apply"
   elif stage apply >/dev/null; then
-    if [[ "${UPGRADE_MOVED:-1}" == 1 ]]; then ko "upgrade with the moved block needed a second apply"; else ok "upgrade in two applies, as documented without the moved block"; fi
+    if [[ "${UPGRADE_MIGRATE:-1}" == 1 ]]; then ko "upgrade after the migration needed a second apply"; else ok "upgrade in two applies, as documented without the migration"; fi
   else ko "upgrade failed twice"; cleanup; fi
-  rm -f "$here/moved.tf"
   settled "upgrade"
 else
   echo "== 1 deploy: router a holds the gateway address"

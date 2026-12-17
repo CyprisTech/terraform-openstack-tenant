@@ -135,6 +135,14 @@ jobs:
       - name: links and anchors resolve, every page reachable from README.md
         run: python3 tests/docs/check_links.py
 
+  scripts:
+    name: scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: unit tests of the scripts
+        run: python3 -m unittest discover -s tests/scripts -v
+
   secrets:
     name: gitleaks (full history)
     runs-on: ubuntu-latest
