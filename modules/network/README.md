@@ -40,6 +40,7 @@ module "network" {
 | Name | Version |
 | ---- | ------- |
 | <a name="provider_openstack"></a> [openstack](#provider\_openstack) | ~> 3.2 |
+| <a name="provider_terraform"></a> [terraform](#provider\_terraform) | n/a |
 
 ## Resources
 
