@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-17
+
+**Configurations deployed with an earlier version: run `scripts/migrate-gateway-attachment.py` on a saved plan before the first apply** (see the migration note under *Fixed*). Without it, the apply does not converge on a router that has routes.
+
 ### Added
 
 - A `check` warns at every plan when a subnet has several routers and none sets `default_gateway`: the first router in key order then holds the gateway address, and a router added later with a key that sorts first would take it, moving the default route of every instance. Set `default_gateway = true` on the router that must keep it. This will be an error in `v0.2.0`.
@@ -138,7 +142,8 @@ First release: the tenant layers (building blocks, composite, output contract), 
 - `management_port` and `instances.*.management_port` / `management_egress`: a site convention rather than a general feature. A second port is declared in `ports`; see `examples/adopt-existing` for adding the same port to every instance.
 - The pre-redesign code; it remains available in the history.
 
-[Unreleased]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.6...HEAD
+[Unreleased]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.7...HEAD
+[0.1.7]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.3...v0.1.4
