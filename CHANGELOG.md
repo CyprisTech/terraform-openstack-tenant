@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Replacing a router now also replaces the ports it holds on other networks (`interfaces`). Neutron deletes them with the router; the interfaces pointed to a port that no longer existed (404) and a second apply was needed (issue 2).
 - The lookups of the adopted objects (`existing` networks, subnets, security groups, DNS zones) no longer fail while Terraform 1.9.0 destroys the resources of a test: it evaluates their data sources as empty objects, and indexing into them gave `Invalid index ... is object with no attributes`. The lookups use `try`; in a plan or an apply the data source instances always exist, and a lookup that fails still fails in the data source. Seen in the tests of a consumer that applies the module (issue 7).
 
 ## [0.1.6] - 2026-11-18

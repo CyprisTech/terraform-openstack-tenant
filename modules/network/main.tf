@@ -96,6 +96,19 @@ resource "openstack_networking_port_v2" "interface" {
       ip_address = each.value.ip_address
     }
   }
+
+  # Neutron deletes the port with its router, as for the router's own port.
+  lifecycle {
+    replace_triggered_by = [terraform_data.interface_router[each.key]]
+  }
+}
+
+# replace_triggered_by only accepts each.key: the interfaces are keyed by router
+# and label, so this carries the ID of the router of each one.
+resource "terraform_data" "interface_router" {
+  for_each = local.interfaces
+
+  input = openstack_networking_router_v2.this[each.value.router].id
 }
 
 resource "openstack_networking_router_interface_v2" "interface" {
