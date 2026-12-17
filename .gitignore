@@ -35,3 +35,6 @@ tests/integration/.logs/
 
 # Written by tests/integration/07-changes/changes.sh during a run
 tests/integration/07-changes/moved.tf
+
+# Python bytecode of the scripts and their tests
+__pycache__/
