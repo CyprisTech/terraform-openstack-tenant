@@ -83,7 +83,10 @@ variable "ports" {
     - floating_ip: { pool (external network name), subnet_id, dns } to give the port a floating IP.
     - extra_floating_ips: more floating IPs on the same port, keyed by a free label, same shape as
       floating_ip. One floating IP per external network: all pools of a port must differ, and each
-      external network must be reached through its own router.
+      external network must be reached through its own router, and replies follow the routes of
+      the instance, not the router that received the request: a floating IP only serves clients
+      whose addresses are routed back through its router (advertise them with advertise_routes on
+      that router), see ADR-0003.
     - dns: A records on the fixed address.
     DNS entries are { name, zone_id, zone_name, ttl }; name "" is the zone apex. zone_name (with its
     trailing dot) builds the record name and its key, so it must be known at plan time.
