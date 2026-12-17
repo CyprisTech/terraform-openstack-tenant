@@ -24,8 +24,8 @@ locals {
   # Adopted objects only: used by the network and security group modules,
   # which cannot depend on their own outputs.
   existing_network_ids        = { for k, n in local.ex.networks : k => try(data.openstack_networking_network_v2.existing[k].id, null) }
-  existing_subnet_ids         = { for k, s in local.existing_subnets : k => s.id != null ? s.id : try(data.openstack_networking_subnet_v2.existing[k].id, null) }
-  existing_security_group_ids = { for k, g in local.ex.security_groups : k => g.id != null ? g.id : try(data.openstack_networking_secgroup_v2.existing[k].id, null) }
+  existing_subnet_ids         = { for k, s in local.existing_subnets : k => s.name != null ? try(data.openstack_networking_subnet_v2.existing[k].id, null) : s.id }
+  existing_security_group_ids = { for k, g in local.ex.security_groups : k => g.name != null ? try(data.openstack_networking_secgroup_v2.existing[k].id, null) : g.id }
 
   network_ids = merge(
     local.existing_network_ids,
@@ -89,14 +89,16 @@ data "openstack_networking_network_v2" "existing" {
 }
 
 data "openstack_networking_subnet_v2" "existing" {
-  for_each = { for k, s in local.existing_subnets : k => s if s.id == null }
+  # Keyed by what the input says (a name), never by whether an ID is known: an ID may come
+  # from a resource of the same apply, unknown at plan time.
+  for_each = { for k, s in local.existing_subnets : k => s if s.name != null }
 
   name       = each.value.name
   network_id = data.openstack_networking_network_v2.existing[each.value.network].id
 }
 
 data "openstack_networking_secgroup_v2" "existing" {
-  for_each = { for k, g in local.ex.security_groups : k => g if g.id == null }
+  for_each = { for k, g in local.ex.security_groups : k => g if g.name != null }
 
   name = each.value.name
 }

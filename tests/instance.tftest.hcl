@@ -352,14 +352,8 @@ run "create_the_instance" {
   }
 }
 
-run "warns_when_cloud_init_changed" {
+run "a_cloud_init_change_shows_in_the_plan" {
   command = plan
-
-  # The mock provider reads resources back with new computed values (a new ID),
-  # which a real cloud does not: plan on the state as recorded.
-  plan_options {
-    refresh = false
-  }
 
   module {
     source = "./modules/instance"
@@ -369,17 +363,16 @@ run "warns_when_cloud_init_changed" {
     user_data = "#cloud-config\npackages: [nginx]\n"
   }
 
-  expect_failures = [check.instance_configuration_applied]
+  # The record of the configuration is updated (the plan is not empty), the instance
+  # keeps its cloud-init data (ignore_changes).
+  assert {
+    condition     = terraform_data.config.input == sha256(jsonencode({ user_data = "#cloud-config\npackages: [nginx]\n", image = "ubuntu-24.04", boot = "image" }))
+    error_message = "A change of cloud-init data updates the record of the configuration."
+  }
 }
 
-run "warns_when_the_image_changed" {
+run "an_image_change_shows_in_the_plan" {
   command = plan
-
-  # The mock provider reads resources back with new computed values (a new ID),
-  # which a real cloud does not: plan on the state as recorded.
-  plan_options {
-    refresh = false
-  }
 
   module {
     source = "./modules/instance"
@@ -389,19 +382,8 @@ run "warns_when_the_image_changed" {
     image = "ubuntu-26.04"
   }
 
-  expect_failures = [check.instance_configuration_applied]
-}
-
-run "stays_silent_when_nothing_changed" {
-  command = plan
-
-  # The mock provider reads resources back with new computed values (a new ID),
-  # which a real cloud does not: plan on the state as recorded.
-  plan_options {
-    refresh = false
-  }
-
-  module {
-    source = "./modules/instance"
+  assert {
+    condition     = terraform_data.config.input == sha256(jsonencode({ user_data = null, image = "ubuntu-26.04", boot = "image" }))
+    error_message = "A change of image updates the record of the configuration."
   }
 }

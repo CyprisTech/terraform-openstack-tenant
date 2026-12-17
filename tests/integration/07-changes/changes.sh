@@ -31,7 +31,7 @@ cleanup() {
 }
 keep="${1:-}"
 
-warns_cloud_init() { grep -q 'changed since it was created'; }
+warns_cloud_init() { sed 's/\x1b\[[0-9;]*m//g' | grep -q 'terraform_data.config will be updated in-place'; }
 warns_policy() { grep -q 'differ from the ones Nova holds'; }
 
 # settled <label>: the plan after the step is empty and warns about nothing.
@@ -103,14 +103,14 @@ if grep -q 'must be replaced' <<<"$out"; then ko "the rename replaces the group 
 stage apply >/dev/null || ko "apply after the rename"
 settled "rename"
 
-echo "== 6 change the cloud-init data (issue 3): ignored, and the plan says so"
+echo "== 6 change the cloud-init data (issue 3): ignored, and the plan shows it"
 export TF_VAR_user_data=$'#cloud-config\npackages: [jq]\n'
 out=$(stage plan)
-if warns_cloud_init <<<"$out"; then ok "the plan warns about the ignored cloud-init change"; else ko "no warning for the ignored cloud-init change"; fi
+if warns_cloud_init <<<"$out"; then ok "the plan shows the ignored cloud-init change"; else ko "the plan does not show the ignored cloud-init change"; fi
 if warns_policy <<<"$out"; then ko "a policy warning without a policy change"; fi
 if grep -q 'must be replaced' <<<"$out"; then ko "the cloud-init change replaces the instance"; else ok "the instance is not replaced"; fi
 
-echo "== 7 replace the instance: the change is applied and the warning goes"
+echo "== 7 replace the instance: the change is applied"
 if EXTRA_ARGS='-replace=module.tenant.module.instance["it07-app-1"].openstack_compute_instance_v2.this' stage apply >/dev/null; then
   ok "instance replaced"
 else ko "the replacement of the instance failed"; fi

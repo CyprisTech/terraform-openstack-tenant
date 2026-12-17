@@ -192,8 +192,9 @@ variable "tenant" {
     condition = alltrue(concat(
       [for k, n in var.tenant.existing.networks : (n.id == null) != (n.name == null)],
       [for k, g in var.tenant.existing.security_groups : (g.id == null) != (g.name == null)],
+      flatten([for k, n in var.tenant.existing.networks : [for sk, sn in n.subnets : (sn.id == null) != (sn.name == null)]]),
     ))
-    error_message = "Each existing network and security group needs exactly one of id or name."
+    error_message = "Each existing network, subnet and security group needs exactly one of id or name."
   }
 
   validation {

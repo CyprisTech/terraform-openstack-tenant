@@ -36,7 +36,7 @@ To manage objects created by hand or by another tool instead of referencing them
 
 Objects created by another stack, another team or the console. Networks, subnets and security groups are given **by exactly one of `id` or `name`**; DNS zones always give their `name` (it builds record names) and optionally their `id`:
 
-- with `id`, nothing is looked up: the ID may come from another module in the same configuration, even if that object is created in the same apply;
+- with `id`, nothing is looked up: the ID may come from another module in the same configuration, even if that object is created in the same apply (for a DNS zone, the ID must be known at plan time on Terraform: give only its `name` otherwise);
 - with `name`, a data source resolves the object at plan time: it must already exist and be visible from the project.
 
 | Attribute | Type | Description |
@@ -186,7 +186,7 @@ Map key: instance name.
 > The module sets no `prevent_destroy`: Terraform does not allow lifecycle rules to depend on variables. Data that must survive the instance belongs in a volume created and protected outside the module, then attached with `existing`.
 
 > [!NOTE]
-> Changes to `user_data`, to the image (including a newer image published under the same name) and to `boot` are ignored on existing instances. To apply them, replace the instance explicitly with `-replace`. A `check` says it at every plan: it compares a hash of the cloud-init data, the image and the boot device with the one recorded when the instance was created, and warns while they differ.
+> Changes to `user_data`, to the image (including a newer image published under the same name) and to `boot` are ignored on existing instances. To apply them, replace the instance explicitly with `-replace`. The plan shows it: a record of these inputs (`terraform_data.config` of the instance) is updated in place while the instance is not replaced, so the plan is not empty.
 
 ## `load_balancers`
 

@@ -6,7 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [0.1.8] - 2026-12-17
+### Fixed
+
+- **Configurations that call the module on Terraform**: the plan-time tests failed when the cloud-init data of an instance is built from other resources (`Check block assertion known after apply`). The ignored change of cloud-init data, image or boot device is now shown by the plan itself: the record `terraform_data.config` of the instance is updated in place, the instance is not replaced. The `check` of v0.1.7 is removed: it cannot be evaluated while its inputs are unknown.
+- **Adopted subnets and security groups given by an ID created in the same apply** no longer fail the plan on Terraform (`Invalid for_each argument`): the lookups are keyed on whether a name is given, never on whether an ID is known. Each adopted subnet now needs exactly one of `id` or `name`, like networks and security groups.
+
+## [0.1.8] - 2026-12-17 [YANKED]
+
+Yanked: the plan-time tests of a configuration that calls this version fail on Terraform when the cloud-init data of an instance is built from other resources. Use v0.1.9.
 
 Replaces `v0.1.7`, tagged but not released: its server group `check` failed the mocked tests of the configurations that call the module. **From `v0.1.6` or earlier, the migration of `v0.1.7` applies**: run `scripts/migrate-gateway-attachment.py` on a saved plan before the first apply.
 
@@ -15,7 +22,9 @@ Replaces `v0.1.7`, tagged but not released: its server group `check` failed the 
 - The `check` of the server groups (v0.1.7) failed the mocked tests of a configuration that calls the module: a mocked provider returns no policy for the group, and the check compared it with the model. A group whose policy is not read back is no longer compared. Found by the tests of openstack-landing-zone.
 - The member addresses of a load balancer no longer fail with `Invalid index` while a destroy evaluates them after their instances are gone; a second destroy was needed (issue 8).
 
-## [0.1.7] - 2026-12-17
+## [0.1.7] - 2026-12-17 [YANKED]
+
+Yanked: its server group `check` failed the mocked tests of the configurations that call the module, and the issue of v0.1.8 applies too. Use v0.1.9.
 
 **Configurations deployed with an earlier version: run `scripts/migrate-gateway-attachment.py` on a saved plan before the first apply** (see the migration note under *Fixed*). Without it, the apply does not converge on a router that has routes.
 
