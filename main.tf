@@ -213,6 +213,27 @@ resource "openstack_compute_servergroup_v2" "this" {
       max_server_per_host = each.value.max_server_per_host
     }
   }
+
+  # Nova cannot update a server group, and replacing it replaces every
+  # instance in it (the scheduler hint names the group). So a group renamed with
+  # a moved block keeps the name it was created with, and its policy and rules
+  # are never changed in place: the check below says so at every plan.
+  lifecycle {
+    ignore_changes = [name, policies, rules]
+  }
+}
+
+check "server_group_policies" {
+  assert {
+    condition = alltrue([
+      for k, g in local.t.server_groups :
+      toset(openstack_compute_servergroup_v2.this[k].policies) == toset([g.policy])
+      # Nova returns rules even when none was set (seen on a real cloud): compare
+      # max_server_per_host only when the model sets it.
+      && (g.max_server_per_host == null || try(openstack_compute_servergroup_v2.this[k].rules[0].max_server_per_host, null) == g.max_server_per_host)
+    ])
+    error_message = "The policy or the rules of a server group differ from the ones Nova holds, and are not applied: Nova cannot update a group, and replacing it replaces every instance in it. Create a new group under another key and move the instances to it (docs/tenant-model.md#server_groups)."
+  }
 }
 
 module "instance" {

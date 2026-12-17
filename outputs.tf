@@ -49,5 +49,5 @@ output "dns_zones" {
 
 output "server_groups" {
   description = "Server groups keyed like the input: { id, policy }."
-  value       = { for k, g in openstack_compute_servergroup_v2.this : k => { id = g.id, policy = one(g.policies) } }
+  value       = { for k, g in openstack_compute_servergroup_v2.this : k => { id = g.id, policy = try(one(g.policies), null) } }
 }

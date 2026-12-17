@@ -125,6 +125,11 @@ Map key: server group name. Instances reference a group with `server_group`.
 > [!TIP]
 > Prefer `soft-anti-affinity` when the cloud may have fewer hosts than replicas: hard `anti-affinity` makes the extra instances fail to schedule.
 
+**Changing a group.** Nova cannot update a server group, and replacing it replaces every instance in it (the scheduler hint names the group). So the module never changes a group in place:
+
+- **Renaming** (changing the key) with a `moved` block keeps the group and its instances; the group keeps the name it was created with.
+- **Changing the policy or `max_server_per_host`** is not applied. A `check` warns at every plan that they differ from what Nova holds. To change them, create a new group under another key, point the instances to it (each instance is replaced, as Nova requires), then remove the old group.
+
 ## `instances`
 
 Map key: instance name.
