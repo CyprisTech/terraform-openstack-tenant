@@ -121,7 +121,7 @@ The output shape is **provider-neutral** and stable: its attributes, its compati
 
 Terraform does not allow `lifecycle` settings to depend on variables, so the modules fix them and document them:
 
-- **`user_data` changes are ignored** on existing instances. To apply a new cloud-init, replace the instance explicitly: `tofu apply -replace='module.tenant.module.instance["web-1"].openstack_compute_instance_v2.this'`.
+- **`user_data` changes are ignored** on existing instances. To apply a new cloud-init, replace the instance explicitly: `tofu apply -replace='module.tenant.module.instance["web-1"].openstack_compute_instance_v2.this'`. Every plan warns while the configuration differs from the one the instance was created with (`check.instance_configuration_applied`).
 - **No `prevent_destroy`.** Create volumes that must survive outside the module, protect them with your own `lifecycle { prevent_destroy = true }`, and adopt them with `existing`.
 
 ## Instance bootstrap

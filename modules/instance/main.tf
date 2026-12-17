@@ -95,6 +95,40 @@ resource "openstack_networking_port_v2" "this" {
   }
 }
 
+# The cloud-init data, the image and the boot device of a running instance are
+# ignored by the instance below, deliberately: a running instance is never
+# replaced by surprise. The hash recorded here is the one of the configuration
+# the instance was created with (ignore_changes keeps it); the check says,
+# at every plan, when the configuration has moved since.
+locals {
+  # Inputs only, not the ID an image name resolves to: a newer image published
+  # under the same name is ignored on purpose and must not warn forever.
+  config_hash = sha256(jsonencode({
+    user_data = var.user_data
+    image     = var.boot.source == "existing" ? null : coalesce(var.image_id, var.image, "")
+    boot      = var.boot.source == "existing" ? coalesce(var.boot.id, var.boot.name, "") : var.boot.source
+  }))
+}
+
+resource "terraform_data" "config" {
+  input = local.config_hash
+  # A new instance records the configuration it was created with: replacing the
+  # instance (-replace) clears the warning. Only a new ID does, not an update in
+  # place (metadata, security groups).
+  triggers_replace = openstack_compute_instance_v2.this.id
+
+  lifecycle {
+    ignore_changes = [input]
+  }
+}
+
+check "instance_configuration_applied" {
+  assert {
+    condition     = terraform_data.config.input == local.config_hash
+    error_message = "The cloud-init data, the image or the boot device of the instance \"${var.name}\" changed since it was created, and the running instance is left as it is. To apply the change, replace the instance with -replace=<address of the instance> (data volumes survive; the root disk of a boot from image does not; a root volume created by the module is kept, so a new image also needs the root volume replaced)."
+  }
+}
+
 resource "openstack_compute_instance_v2" "this" {
   name              = var.name
   availability_zone = var.az

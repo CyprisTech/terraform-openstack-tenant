@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- A change of the cloud-init data, the image or the boot device of an existing instance, which the module ignores on purpose, is no longer silent: a `check` warns at every plan, with the `-replace` command, until the instance is replaced (issue 3). Existing instances record the hash at their first apply with this version.
 - Server groups: a group renamed with a `moved` block keeps its name instead of being replaced with every instance in it, and a change of policy or `max_server_per_host`, which Nova cannot apply to an existing group, is no longer applied by replacing the group: a `check` warns at every plan, and the docs give the way out (issue 4).
 - Replacing a router now also replaces the ports it holds on other networks (`interfaces`). Neutron deletes them with the router; the interfaces pointed to a port that no longer existed (404) and a second apply was needed (issue 2).
 - The lookups of the adopted objects (`existing` networks, subnets, security groups, DNS zones) no longer fail while Terraform 1.9.0 destroys the resources of a test: it evaluates their data sources as empty objects, and indexing into them gave `Invalid index ... is object with no attributes`. The lookups use `try`; in a plan or an apply the data source instances always exist, and a lookup that fails still fails in the data source. Seen in the tests of a consumer that applies the module (issue 7).

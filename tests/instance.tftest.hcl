@@ -343,3 +343,65 @@ run "rejects_extra_floating_ips_on_the_same_pool" {
 
   expect_failures = [var.ports]
 }
+
+run "create_the_instance" {
+  command = apply
+
+  module {
+    source = "./modules/instance"
+  }
+}
+
+run "warns_when_cloud_init_changed" {
+  command = plan
+
+  # The mock provider reads resources back with new computed values (a new ID),
+  # which a real cloud does not: plan on the state as recorded.
+  plan_options {
+    refresh = false
+  }
+
+  module {
+    source = "./modules/instance"
+  }
+
+  variables {
+    user_data = "#cloud-config\npackages: [nginx]\n"
+  }
+
+  expect_failures = [check.instance_configuration_applied]
+}
+
+run "warns_when_the_image_changed" {
+  command = plan
+
+  # The mock provider reads resources back with new computed values (a new ID),
+  # which a real cloud does not: plan on the state as recorded.
+  plan_options {
+    refresh = false
+  }
+
+  module {
+    source = "./modules/instance"
+  }
+
+  variables {
+    image = "ubuntu-26.04"
+  }
+
+  expect_failures = [check.instance_configuration_applied]
+}
+
+run "stays_silent_when_nothing_changed" {
+  command = plan
+
+  # The mock provider reads resources back with new computed values (a new ID),
+  # which a real cloud does not: plan on the state as recorded.
+  plan_options {
+    refresh = false
+  }
+
+  module {
+    source = "./modules/instance"
+  }
+}

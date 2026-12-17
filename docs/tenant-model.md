@@ -186,7 +186,7 @@ Map key: instance name.
 > The module sets no `prevent_destroy`: Terraform does not allow lifecycle rules to depend on variables. Data that must survive the instance belongs in a volume created and protected outside the module, then attached with `existing`.
 
 > [!NOTE]
-> Changes to `user_data`, to the image (including a newer image published under the same name) and to `boot` are ignored on existing instances. To apply them, replace the instance explicitly with `-replace`.
+> Changes to `user_data`, to the image (including a newer image published under the same name) and to `boot` are ignored on existing instances. To apply them, replace the instance explicitly with `-replace`. A `check` says it at every plan: it compares a hash of the cloud-init data, the image and the boot device with the one recorded when the instance was created, and warns while they differ.
 
 ## `load_balancers`
 
