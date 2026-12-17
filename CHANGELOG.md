@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-17
+
+Replaces `v0.1.7`, tagged but not released: its server group `check` failed the mocked tests of the configurations that call the module. **From `v0.1.6` or earlier, the migration of `v0.1.7` applies**: run `scripts/migrate-gateway-attachment.py` on a saved plan before the first apply.
+
 ### Fixed
 
 - The `check` of the server groups (v0.1.7) failed the mocked tests of a configuration that calls the module: a mocked provider returns no policy for the group, and the check compared it with the model. A group whose policy is not read back is no longer compared. Found by the tests of openstack-landing-zone.
@@ -147,7 +151,8 @@ First release: the tenant layers (building blocks, composite, output contract), 
 - `management_port` and `instances.*.management_port` / `management_egress`: a site convention rather than a general feature. A second port is declared in `ports`; see `examples/adopt-existing` for adding the same port to every instance.
 - The pre-redesign code; it remains available in the history.
 
-[Unreleased]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.7...HEAD
+[Unreleased]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.8...HEAD
+[0.1.8]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.4...v0.1.5
