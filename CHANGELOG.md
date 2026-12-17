@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-12-17
+
+Replaces `v0.1.7` and `v0.1.8` (yanked). **From `v0.1.6` or earlier, the migration of `v0.1.7` applies**: run `scripts/migrate-gateway-attachment.py` on a saved plan before the first apply. Checked before its tag against openstack-landing-zone (its 17 configurations, on OpenTofu 1.9.0 and latest, Terraform 1.9.0 and latest).
+
 ### Fixed
 
 - **Configurations that call the module on Terraform**: the plan-time tests failed when the cloud-init data of an instance is built from other resources (`Check block assertion known after apply`). The ignored change of cloud-init data, image or boot device is now shown by the plan itself: the record `terraform_data.config` of the instance is updated in place, the instance is not replaced. The `check` of v0.1.7 is removed: it cannot be evaluated while its inputs are unknown.
@@ -164,7 +168,8 @@ First release: the tenant layers (building blocks, composite, output contract), 
 - `management_port` and `instances.*.management_port` / `management_egress`: a site convention rather than a general feature. A second port is declared in `ports`; see `examples/adopt-existing` for adding the same port to every instance.
 - The pre-redesign code; it remains available in the history.
 
-[Unreleased]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.8...HEAD
+[Unreleased]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.9...HEAD
+[0.1.9]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/CyprisTech/terraform-openstack-tenant/compare/v0.1.5...v0.1.6

@@ -201,8 +201,9 @@ State storage, state encryption, locking, the origin of secrets and the delivery
 | v0.1.4 | Routers joining other networks through interfaces, static routes, routers without a gateway; no change for existing configurations | released 2026-11-03 |
 | v0.1.5 | The port of a router interface is replaced with its router; no change for existing configurations | released 2026-11-09 |
 | v0.1.6 | Router routes with a next hop named by router (`next_hop_router`); takeover guide, at scale included; no change for existing configurations | released 2026-11-18 |
-| v0.1.7 | Fixes on deployed tenants: gateway address moved between routers, router replaced with its interfaces, server groups never replaced in place, warnings for ignored instance changes and implicit default gateways; **state migration required** (`scripts/migrate-gateway-attachment.py`) | tagged 2026-12-17, not released: use v0.1.8 |
-| v0.1.8 | v0.1.7 without its regression (the server group `check` in mocked tests of a caller); load balancer members during a destroy; **state migration required from v0.1.6** | released 2026-12-17 |
+| v0.1.7 | Fixes on deployed tenants: gateway address moved between routers, router replaced with its interfaces, server groups never replaced in place, warnings for ignored instance changes and implicit default gateways; **state migration required** (`scripts/migrate-gateway-attachment.py`) | tagged 2026-12-17, not released: use v0.1.9 |
+| v0.1.8 | v0.1.7 without its regression (the server group `check` in mocked tests of a caller); load balancer members during a destroy; **state migration required from v0.1.6** | yanked: use v0.1.9 |
+| v0.1.9 | v0.1.8 without its regression on Terraform (no check unknown at plan; adopted subnets and security groups by an ID of the same apply); tests of the module called as a child module; **state migration required from v0.1.6** | released 2026-12-17 |
 | v0.1.x | Integration results on a public OpenStack cloud and the fixes they reveal | waiting for network quotas on the public test project |
 | — | `cloud-baseline` (admin role) moved to its own repository, [terraform-openstack-cloud-baseline](https://github.com/CyprisTech/terraform-openstack-cloud-baseline), with its own versions | released separately |
 
