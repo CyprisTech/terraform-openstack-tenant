@@ -79,7 +79,10 @@ These rules come from [ADR-0001](docs/adr/0001-module-design.md):
 Maintainers tag releases from `main` following [Semantic Versioning](https://semver.org/):
 
 1. Move the *Unreleased* entries of [CHANGELOG.md](CHANGELOG.md) under the new version with its date.
-2. Tag `vX.Y.Z` and publish a GitHub release with the changelog section.
+2. Push that commit to `main` on GitHub and wait for its CI: the tag goes only on a commit whose CI is green with every tool of the matrix (formatting, `tflint`, the generated README reference, the mocked tests, including the module called as a child in `tests/fixtures/consumer`). A red CI means no tag: the fix is pushed, and the tag goes on the fixed commit.
+3. Tag `vX.Y.Z` on that commit and publish a GitHub release with the changelog section.
+
+A change that only shows on a real cloud also runs on the integration stages it touches before the tag. A configuration that calls the module and breaks with a release adds its case to the consumer tests. A release found broken after its tag is never moved nor deleted: the next one replaces it, and the changelog marks it `[YANKED]` with the reason.
 
 ## License
 
