@@ -15,6 +15,8 @@
 #                 and each cloud gets its own workspace (state)
 #   TOOL          tofu or terraform (default: tofu)
 #   AUTO_APPROVE  1 to skip confirmations
+#   EXTRA_ARGS    more arguments for plan and apply, for example -replace=<address>
+#                 (word-split); TF_VAR_<name> variables are passed through
 #
 # Every other OS_* variable is unset, so that credentials can only come from
 # the clouds.yaml entry. State is local, in the stage directory (git-ignored).
@@ -36,6 +38,8 @@ export OS_CLOUD="$cloud"
 tool="${TOOL:-tofu}"
 vars=(-input=false -var-file="$envfile")
 approve=()
+# shellcheck disable=SC2206
+extra=(${EXTRA_ARGS:-})
 [[ "${AUTO_APPROVE:-0}" == "1" ]] && approve=(-auto-approve)
 
 mkdir -p "$here/.logs"
@@ -78,8 +82,8 @@ check() {
 }
 
 case "$action" in
-  plan)    "$tool" plan "${vars[@]}" ;;
-  apply)   if "$tool" apply "${vars[@]}" "${approve[@]}"; then r_apply=ok; else r_apply=failed; exit 1; fi ;;
+  plan)    "$tool" plan "${vars[@]}" "${extra[@]}" ;;
+  apply)   if "$tool" apply "${vars[@]}" "${extra[@]}" "${approve[@]}"; then r_apply=ok; else r_apply=failed; exit 1; fi ;;
   check)   check ;;
   destroy) if "$tool" destroy "${vars[@]}" "${approve[@]}"; then r_destroy=ok; else r_destroy=failed; exit 1; fi ;;
   full)

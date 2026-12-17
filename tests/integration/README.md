@@ -44,8 +44,9 @@ export OS_CLOUD=my-test-cloud          # default: tf-module-test
 | `04-complete` | 2 networks, 2 routers on one subnet with an advertised route, adopted shared security group, a second port on the other network, CNAME record | empty plan after apply; host route on the subnet; second port present |
 | `05-extra-floating-ips` | 1 network, 2 routers to two external networks, 1 instance whose port has a primary floating IP and an extra floating IP on the second network, an A record on each | empty plan after apply; both floating IPs `ACTIVE` on the same fixed IP; outputs `floating_ip`, `floating_ips` and the port `id` |
 | `06-takeover` | with `06-takeover/takeover.sh prepare`: network, subnet, router attached by subnet, security groups and rules, a port and an instance on it, a floating IP, created by plain resources then forgotten; the stage takes them over with `import` blocks, the rules of one group from a list generated from the API (`for_each`) | every object imported, renames in place, the instance replaced (documented, [takeover](../../docs/takeover.md)); empty plan after apply |
+| `07-changes` | with `07-changes/changes.sh`: 1 network, 2 routers on one subnet (one with an interface on a second network adopted by ID), a server group, 1 instance | the gateway address moves between routers in one apply; a replaced router takes its interface with it; a renamed group keeps its instance; an ignored cloud-init change and a policy change are warned about, nothing is replaced; empty plan after each apply |
 
-Stages are independent: each one creates and destroys its own resources, under names starting with `it0N-`, so that leftovers are easy to identify.
+Stages are independent (`07-changes` is driven by its own script, `07-changes/changes.sh`, which changes the deployed tenant step by step): each one creates and destroys its own resources, under names starting with `it0N-`, so that leftovers are easy to identify.
 
 ## Cleaning up after a failed run
 

@@ -32,3 +32,6 @@ terraform.rc
 
 # Integration test logs (may contain addresses of the test cloud)
 tests/integration/.logs/
+
+# Written by tests/integration/07-changes/changes.sh during a run
+tests/integration/07-changes/moved.tf
