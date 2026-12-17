@@ -48,23 +48,31 @@ resource "openstack_networking_router_v2" "this" {
   }
 }
 
-# Each router is attached through a dedicated port rather than by subnet:
-# attaching by subnet always takes the subnet's gateway address, so a second
-# router on the same subnet would conflict.
+# The router that holds the gateway address of a subnet is attached BY SUBNET:
+# Neutron creates and deletes its port, with the subnet's gateway address. One
+# interface per subnet, keyed by subnet: when the role moves to another router,
+# router_id changes, the interface is replaced (destroyed, then created) and the
+# address is free before the new router takes it.
+resource "openstack_networking_router_interface_v2" "gateway" {
+  for_each = local.gateway_routers
+
+  router_id = openstack_networking_router_v2.this[each.value].id
+  subnet_id = openstack_networking_subnet_v2.this[each.key].id
+}
+
+# The other routers of a subnet are attached through a dedicated port, without
+# the gateway address: attaching by subnet always takes it, so a second router
+# on the same subnet would conflict.
 resource "openstack_networking_port_v2" "router" {
-  for_each = var.routers
+  for_each = local.port_routers
 
   name       = "${var.name}-${each.key}"
   tenant_id  = var.project_id
   network_id = openstack_networking_network_v2.this.id
 
   fixed_ip {
-    subnet_id = openstack_networking_subnet_v2.this[each.value.internal_subnet].id
-    ip_address = (
-      each.value.internal_ip != null ? each.value.internal_ip :
-      local.gateway_router[each.value.internal_subnet] == each.key ? openstack_networking_subnet_v2.this[each.value.internal_subnet].gateway_ip :
-      null
-    )
+    subnet_id  = openstack_networking_subnet_v2.this[each.value.internal_subnet].id
+    ip_address = each.value.internal_ip
   }
 
   # Neutron deletes the port with its router: a new router needs a new port.
@@ -74,7 +82,7 @@ resource "openstack_networking_port_v2" "router" {
 }
 
 resource "openstack_networking_router_interface_v2" "this" {
-  for_each = var.routers
+  for_each = local.port_routers
 
   router_id = openstack_networking_router_v2.this[each.key].id
   port_id   = openstack_networking_port_v2.router[each.key].id
@@ -123,11 +131,11 @@ resource "openstack_networking_router_route_v2" "this" {
 
   router_id        = openstack_networking_router_v2.this[each.value.router].id
   destination_cidr = each.value.destination
-  next_hop         = each.value.next_hop_router == null ? each.value.next_hop : openstack_networking_port_v2.router[each.value.next_hop_router].all_fixed_ips[0]
+  next_hop         = each.value.next_hop_router == null ? each.value.next_hop : local.router_address[each.value.next_hop_router]
 
   # The next hop must be on a subnet the router is attached to: the other router
   # must be attached there before its address can be routed to.
-  depends_on = [openstack_networking_router_interface_v2.this, openstack_networking_router_interface_v2.interface]
+  depends_on = [openstack_networking_router_interface_v2.this, openstack_networking_router_interface_v2.gateway, openstack_networking_router_interface_v2.interface]
 }
 
 locals {
@@ -149,6 +157,21 @@ locals {
       ? [for rk in sort(keys(var.routers)) : rk if var.routers[rk].internal_subnet == sk][0]
       : null,
       null,
+    )
+  }
+
+  # Routers attached by subnet (one per subnet, key = subnet) and routers
+  # attached through a port (every other one, key = router).
+  gateway_routers = { for sk, rk in local.gateway_router : sk => rk if rk != null }
+  port_routers    = { for rk, r in var.routers : rk => r if local.gateway_router[r.internal_subnet] != rk }
+
+  # Address of each router on its internal subnet: the gateway address for the
+  # router attached by subnet, the one allocated to its port for the others.
+  router_address = {
+    for rk, r in var.routers : rk => (
+      local.gateway_router[r.internal_subnet] == rk
+      ? openstack_networking_subnet_v2.this[r.internal_subnet].gateway_ip
+      : openstack_networking_port_v2.router[rk].all_fixed_ips[0]
     )
   }
 
@@ -177,7 +200,7 @@ resource "openstack_networking_subnet_route_v2" "this" {
 
   subnet_id        = openstack_networking_subnet_v2.this[each.value.subnet].id
   destination_cidr = each.value.destination
-  next_hop         = each.value.router == null ? each.value.nexthop : openstack_networking_port_v2.router[each.value.router].all_fixed_ips[0]
+  next_hop         = each.value.router == null ? each.value.nexthop : local.router_address[each.value.router]
 
-  depends_on = [openstack_networking_router_interface_v2.this]
+  depends_on = [openstack_networking_router_interface_v2.this, openstack_networking_router_interface_v2.gateway]
 }

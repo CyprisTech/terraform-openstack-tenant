@@ -24,7 +24,7 @@ output "routers" {
   value = {
     for k, r in openstack_networking_router_v2.this : k => {
       id          = r.id
-      internal_ip = openstack_networking_port_v2.router[k].all_fixed_ips[0]
+      internal_ip = local.router_address[k]
       interfaces = {
         for ik, i in local.interfaces : i.label => {
           port_id = openstack_networking_port_v2.interface[ik].id

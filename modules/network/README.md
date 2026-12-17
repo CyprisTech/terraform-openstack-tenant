@@ -3,7 +3,7 @@
 One Neutron network with its subnets, and routers that connect a subnet to external networks. Usable on its own or through the tenant composite.
 
 - Subnets, routers and host routes are keyed by input keys, so a single `plan` is enough.
-- Each router is attached through a dedicated port, so several routers can serve the same subnet (one per network plane), each with a fixed address if needed.
+- The router that holds the gateway address of a subnet is attached by subnet (one interface per subnet, created and deleted by Neutron); every other router is attached through a dedicated port, so several routers can serve the same subnet (one per network plane), each with a fixed address if needed. Moving the gateway role to another router replaces the interface: the address is released before the new router takes it.
 - `advertise_routes` pushes host routes to the subnet with the router's address as next hop.
 
 ```hcl
@@ -48,12 +48,14 @@ module "network" {
 | [openstack_networking_network_v2.this](https://registry.terraform.io/providers/terraform-provider-openstack/openstack/latest/docs/resources/networking_network_v2) | resource |
 | [openstack_networking_port_v2.interface](https://registry.terraform.io/providers/terraform-provider-openstack/openstack/latest/docs/resources/networking_port_v2) | resource |
 | [openstack_networking_port_v2.router](https://registry.terraform.io/providers/terraform-provider-openstack/openstack/latest/docs/resources/networking_port_v2) | resource |
+| [openstack_networking_router_interface_v2.gateway](https://registry.terraform.io/providers/terraform-provider-openstack/openstack/latest/docs/resources/networking_router_interface_v2) | resource |
 | [openstack_networking_router_interface_v2.interface](https://registry.terraform.io/providers/terraform-provider-openstack/openstack/latest/docs/resources/networking_router_interface_v2) | resource |
 | [openstack_networking_router_interface_v2.this](https://registry.terraform.io/providers/terraform-provider-openstack/openstack/latest/docs/resources/networking_router_interface_v2) | resource |
 | [openstack_networking_router_route_v2.this](https://registry.terraform.io/providers/terraform-provider-openstack/openstack/latest/docs/resources/networking_router_route_v2) | resource |
 | [openstack_networking_router_v2.this](https://registry.terraform.io/providers/terraform-provider-openstack/openstack/latest/docs/resources/networking_router_v2) | resource |
 | [openstack_networking_subnet_route_v2.this](https://registry.terraform.io/providers/terraform-provider-openstack/openstack/latest/docs/resources/networking_subnet_route_v2) | resource |
 | [openstack_networking_subnet_v2.this](https://registry.terraform.io/providers/terraform-provider-openstack/openstack/latest/docs/resources/networking_subnet_v2) | resource |
+| [terraform_data.interface_router](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 
 ## Inputs
 

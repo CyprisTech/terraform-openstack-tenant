@@ -82,13 +82,13 @@ run "first_router_is_the_default_gateway" {
   }
 
   assert {
-    condition     = openstack_networking_port_v2.router["a-out"].fixed_ip[0].ip_address == "192.168.10.1"
-    error_message = "Without explicit addresses, the first router takes the subnet's gateway address."
+    condition     = keys(openstack_networking_router_interface_v2.gateway) == ["main"] && !contains(keys(openstack_networking_port_v2.router), "a-out")
+    error_message = "Without explicit addresses, the first router is attached by subnet and takes the subnet's gateway address: no port of its own."
   }
 
   assert {
     condition     = openstack_networking_port_v2.router["b-transit"].fixed_ip[0].ip_address == null
-    error_message = "Other routers get an allocated address."
+    error_message = "Other routers get a port with an allocated address."
   }
 }
 
@@ -108,8 +108,8 @@ run "explicit_default_gateway" {
   }
 
   assert {
-    condition     = openstack_networking_port_v2.router["b-out"].fixed_ip[0].ip_address == "192.168.10.1" && openstack_networking_port_v2.router["a-transit"].fixed_ip[0].ip_address == null
-    error_message = "default_gateway = true picks the gateway router."
+    condition     = keys(openstack_networking_port_v2.router) == ["a-transit"] && openstack_networking_port_v2.router["a-transit"].fixed_ip[0].ip_address == null
+    error_message = "default_gateway = true picks the router attached by subnet; the others get a port."
   }
 }
 
@@ -121,8 +121,63 @@ run "no_automatic_gateway_when_addresses_are_explicit" {
   }
 
   assert {
-    condition     = openstack_networking_port_v2.router["to-transit"].fixed_ip[0].ip_address == null && openstack_networking_port_v2.router["to-public"].fixed_ip[0].ip_address == "192.168.10.1"
-    error_message = "When a router of the subnet sets internal_ip, nothing is automatic."
+    condition     = length(openstack_networking_router_interface_v2.gateway) == 0 && openstack_networking_port_v2.router["to-transit"].fixed_ip[0].ip_address == null && openstack_networking_port_v2.router["to-public"].fixed_ip[0].ip_address == "192.168.10.1"
+    error_message = "When a router of the subnet sets internal_ip, nothing is automatic: every router has a port."
+  }
+}
+
+run "gateway_role_on_a_router" {
+  command = apply
+
+  module {
+    source = "./modules/network"
+  }
+
+  variables {
+    subnets = { main = { cidr = "192.168.10.0/24", gateway_ip = "192.168.10.1" } }
+    routers = {
+      a = { external_network_id = "ext-public", internal_subnet = "main", default_gateway = true }
+      b = { external_network_id = "ext-transit", internal_subnet = "main" }
+    }
+  }
+
+  assert {
+    condition     = openstack_networking_router_interface_v2.gateway["main"].router_id == openstack_networking_router_v2.this["a"].id
+    error_message = "The interface by subnet belongs to the router that holds the gateway role."
+  }
+
+  assert {
+    condition     = output.routers["a"].internal_ip == "192.168.10.1" && output.routers["b"].internal_ip == "192.0.2.1"
+    error_message = "The gateway router answers on the gateway address, the others on their allocated address."
+  }
+}
+
+# Moving the role changes router_id of the one interface keyed by subnet (a
+# replacement, so the address is free before the new router takes it), and the
+# port of the router that gives up its role is created in its place.
+run "gateway_role_moves_to_another_router" {
+  command = plan
+
+  module {
+    source = "./modules/network"
+  }
+
+  variables {
+    subnets = { main = { cidr = "192.168.10.0/24", gateway_ip = "192.168.10.1" } }
+    routers = {
+      a = { external_network_id = "ext-public", internal_subnet = "main" }
+      b = { external_network_id = "ext-transit", internal_subnet = "main", default_gateway = true }
+    }
+  }
+
+  assert {
+    condition     = keys(openstack_networking_router_interface_v2.gateway) == ["main"] && openstack_networking_router_interface_v2.gateway["main"].router_id == openstack_networking_router_v2.this["b"].id
+    error_message = "The interface keyed by subnet follows the role to the other router."
+  }
+
+  assert {
+    condition     = keys(openstack_networking_port_v2.router) == ["a"]
+    error_message = "The router that gives up the role gets a port of its own."
   }
 }
 

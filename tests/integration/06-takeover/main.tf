@@ -81,14 +81,11 @@ import {
   id = var.ids.router
 }
 
-# The port Neutron created when the router was attached by subnet.
+# The router attached by subnet holds the subnet's gateway address: the
+# module attaches it the same way, so one import covers the interface and the
+# port Neutron created (the module has no port resource for it).
 import {
-  to = module.tenant.module.network["it06-net"].openstack_networking_port_v2.router["out"]
-  id = var.ids.router_port
-}
-
-import {
-  to = module.tenant.module.network["it06-net"].openstack_networking_router_interface_v2.this["out"]
+  to = module.tenant.module.network["it06-net"].openstack_networking_router_interface_v2.gateway["main"]
   id = var.ids.router_port
 }
 

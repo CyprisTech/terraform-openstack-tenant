@@ -21,8 +21,9 @@ Adopt what belongs to someone else (the cloud operator, another stack); take ove
 | network | `module.tenant.module.network["<net>"].openstack_networking_network_v2.this` | network ID |
 | subnet | `module.tenant.module.network["<net>"].openstack_networking_subnet_v2.this["<subnet>"]` | subnet ID |
 | router | `module.tenant.module.network["<net>"].openstack_networking_router_v2.this["<router>"]` | router ID |
-| router port | `module.tenant.module.network["<net>"].openstack_networking_port_v2.router["<router>"]` | ID of the router's port on the subnet |
-| router interface | `module.tenant.module.network["<net>"].openstack_networking_router_interface_v2.this["<router>"]` | the same port ID |
+| router interface holding the subnet's gateway address (attached by subnet, as `openstack router add subnet`) | `module.tenant.module.network["<net>"].openstack_networking_router_interface_v2.gateway["<subnet>"]` | ID of the router's port on the subnet (no port resource: Neutron owns it) |
+| port of any other router of the subnet | `module.tenant.module.network["<net>"].openstack_networking_port_v2.router["<router>"]` | ID of the router's port on the subnet |
+| interface of any other router of the subnet | `module.tenant.module.network["<net>"].openstack_networking_router_interface_v2.this["<router>"]` | the same port ID |
 | security group | `module.tenant.module.security_group["<group>"].openstack_networking_secgroup_v2.this` | group ID |
 | security group rule | `module.tenant.module.security_group["<group>"].openstack_networking_secgroup_rule_v2.this["<rule>"]` | rule ID |
 | instance port | `module.tenant.module.instance["<vm>"].openstack_networking_port_v2.this["<port>"]` | port ID |
@@ -43,7 +44,7 @@ Adopt what belongs to someone else (the cloud operator, another stack); take ove
 
 | Object | What happens | What to do |
 |---|---|---|
-| Router attached by subnet (`openstack router add subnet`) | Neutron created a port holding the subnet's gateway address; the module attaches routers through a port | Import that port and the interface with the port's ID; the port is renamed in place |
+| Router attached by subnet (`openstack router add subnet`) | Neutron created a port holding the subnet's gateway address; the module attaches the router that holds that address the same way, and the other routers through a port | Import the interface with the port's ID, at `router_interface_v2.gateway["<subnet>"]` (one import, no port resource); keep the router that holds the address as the gateway of the subnet (`default_gateway = true`, or the only router) |
 | Port with an address | Without `fixed_ip` in the model, the port would get a new address | Set `fixed_ip` to the current address |
 | Security group | Neutron's default egress rules are not in the model | They stay, unmanaged; declare them in the model to manage them |
 | Instance | **Replaced.** The provider does not record the port of an imported instance, and a change of port replaces an instance, even when the instance was created on that port | Keep the data on volumes (`boot.source = "existing"`, `volumes.*.existing`), or leave the instance out of the module |
