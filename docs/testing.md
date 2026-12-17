@@ -48,6 +48,15 @@ Applied from `examples/three-tier-ha` on the same cloud: 51 resources in 130 s, 
   - isolation between tiers, by connection result (refused = allowed by the security groups, nothing listening; timeout = dropped): app → data 5432 refused, data → data 5432 refused, web → app 8080 refused, web → data 5432 timeout, data → app 8080 timeout, web → data 22 timeout.
 - The load balancer went to `ERROR` once during creation (cloud-side, Octavia); the same configuration rebuilt with `-replace` reached `ACTIVE`. A load balancer in `ERROR` can block refresh: Octavia removes its VIP port, and the provider then fails to read it (`PortNotFound`). Recovery: `tofu apply -refresh-only -target=<other resources>`, then `tofu apply -refresh=false -replace=<load balancer address>`. See the [operations guide](operations.md).
 
+### Before `v0.1.7`, December 2026
+
+**Cloud:** the same private cloud. **Tools:** OpenTofu 1.9.0, provider 3.4.0.
+
+| Stage | Result | Notes |
+|---|---|---|
+| `07-changes` | ✅ | Deployed with `v0.1.6`, upgraded in one apply with the migration of the CHANGELOG (`moved` block and `state rm` of the old gateway port): nothing changed on the cloud. Without it, the first apply fails (Neutron refuses a second attachment of the router to the subnet) and a second one completes. Then, each with one apply and an empty plan after it: gateway address moved to the other router; router with an interface on another network replaced; server group renamed with a `moved` block, instance kept; cloud-init change ignored with a warning, which goes once the instance is replaced; policy change not applied, with a warning. No warning in any other plan. Destroyed, no leftover. |
+| `06-takeover` | ✅ | The router attached by subnet taken over with a single `import` at `router_interface_v2.gateway["main"]`; empty plan after apply; destroyed. |
+
 ### Public cloud (OVHcloud Public Cloud, region BHS5), October 2026
 
 **Status (2026-10-28):** blocked by the project quotas, not by the module; the support request opened on 2026-10-25 has had no answer yet. A new project has Neutron quotas `security_group = 0` and `security_group_rule = 0` (only the `default` group exists), so the first security group fails with `409 OverQuota`. The Control panel only offers compute quota tiers through a prepaid credit; a support request for the two network quotas is in progress.
