@@ -4,9 +4,12 @@
 # tests/consumer.tftest.hcl, with a mocked provider.
 
 terraform {
+  required_version = ">= 1.9"
+
   required_providers {
     openstack = {
-      source = "terraform-provider-openstack/openstack"
+      source  = "terraform-provider-openstack/openstack"
+      version = "~> 3.2"
     }
   }
 }
@@ -80,5 +83,6 @@ module "tenant" {
 }
 
 output "instances" {
-  value = module.tenant.instances
+  description = "The instances of the module, keyed like the input."
+  value       = module.tenant.instances
 }
