@@ -69,6 +69,9 @@ run "keys_follow_the_input" {
 run "first_router_is_the_default_gateway" {
   command = plan
 
+  # The choice by key order is kept, with a warning (an error in v0.2.0).
+  expect_failures = [check.explicit_default_gateway]
+
   module {
     source = "./modules/network"
   }
@@ -409,4 +412,17 @@ run "rejects_unknown_or_self_next_hop_router" {
   }
 
   expect_failures = [var.routers]
+}
+
+run "single_router_needs_no_default_gateway" {
+  command = plan
+
+  module {
+    source = "./modules/network"
+  }
+
+  variables {
+    subnets = { main = { cidr = "192.168.10.0/24" } }
+    routers = { out = { external_network_id = "ext-public", internal_subnet = "main" } }
+  }
 }

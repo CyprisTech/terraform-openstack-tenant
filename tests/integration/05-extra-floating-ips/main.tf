@@ -22,7 +22,7 @@ module "tenant" {
       it05-app = {
         subnets = { main = { cidr = "192.168.156.0/24", dns_nameservers = var.dns_nameservers } }
         routers = {
-          a-out     = { external_network = "ext", internal_subnet = "main" }
+          a-out     = { external_network = "ext", internal_subnet = "main", default_gateway = true }
           b-transit = { external_network = "transit", internal_subnet = "main", advertise_routes = [var.second_external_cidr] }
         }
       }

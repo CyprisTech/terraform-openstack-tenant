@@ -204,7 +204,7 @@ run "extra_floating_ips" {
         app = {
           subnets = { main = { cidr = "192.0.2.0/24" } }
           routers = {
-            out = { external_network = "svc_public", internal_subnet = "main" }
+            out = { external_network = "svc_public", internal_subnet = "main", default_gateway = true }
             mon = { external_network = "monitoring", internal_subnet = "main", advertise_routes = ["198.51.100.0/24"] }
           }
         }

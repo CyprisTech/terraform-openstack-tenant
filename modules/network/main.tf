@@ -165,6 +165,12 @@ locals {
   gateway_routers = { for sk, rk in local.gateway_router : sk => rk if rk != null }
   port_routers    = { for rk, r in var.routers : rk => r if local.gateway_router[r.internal_subnet] != rk }
 
+  # Subnets whose gateway router is chosen by key order among several routers.
+  implicit_gateways = {
+    for sk, rk in local.gateway_routers : sk => rk
+    if length([for r in values(var.routers) : r if r.internal_subnet == sk]) > 1 && var.routers[rk].default_gateway != true
+  }
+
   # Address of each router on its internal subnet: the gateway address for the
   # router attached by subnet, the one allocated to its port for the others.
   router_address = {
@@ -193,6 +199,17 @@ locals {
       ]) : item.key => item
     },
   )
+}
+
+# The router that holds a subnet's gateway address is the default route of its
+# instances. When a subnet has several routers and none sets default_gateway,
+# the first in key order takes it: adding a router whose key sorts first moves
+# the default route of every instance. Explicit is safer (a validation in v0.2.0).
+check "explicit_default_gateway" {
+  assert {
+    condition     = length(local.implicit_gateways) == 0
+    error_message = "Network \"${var.name}\": ${join("; ", [for sk, rk in local.implicit_gateways : "subnet \"${sk}\" has several routers and none sets default_gateway, so router \"${rk}\" (first in key order) holds its gateway address"])}. Set default_gateway = true on the router that must be the default route: a router added later with a key that sorts first would otherwise take it. This becomes an error in v0.2.0."
+  }
 }
 
 resource "openstack_networking_subnet_route_v2" "this" {

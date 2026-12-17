@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A `check` warns at every plan when a subnet has several routers and none sets `default_gateway`: the first router in key order then holds the gateway address, and a router added later with a key that sorts first would take it, moving the default route of every instance. Set `default_gateway = true` on the router that must keep it. This will be an error in `v0.2.0`.
+- Integration stage `07-changes`: a deployed tenant upgraded from `v0.1.6`, then changed step by step (gateway address moved between routers, router with an interface replaced, server group renamed, ignored changes warned about).
+
 ### Fixed
 
 - Moving the gateway address of a subnet to another router (`default_gateway`, a router added before the one that held it, a change of egress) no longer fails with `IpAddressAlreadyAllocated`: the router that holds the gateway address is attached by subnet, one interface per subnet, so Neutron frees the address before the other router takes it, and every other router keeps its own port (issue 1). **Migration:** the router that holds the gateway address of a subnet moves from a port and an interface (`port_v2.router["<router>"]`, `router_interface_v2.this["<router>"]`) to an interface by subnet (`router_interface_v2.gateway["<subnet>"]`). Without a migration step, the first apply destroys the old attachment while it creates the new one, Neutron refuses the second attachment of the router to the subnet, and a second apply completes: the instances of the subnet have no default gateway in between. To migrate without interruption, for each subnet whose gateway router the module manages, add a `moved` block from `router_interface_v2.this["<router>"]` to `router_interface_v2.gateway["<subnet>"]` (under the address of the network module) and run `state rm` on `port_v2.router["<router>"]` before the apply: the existing interface and its port are kept, and the plan changes nothing on the cloud (integration stage `07-changes`, upgrade from `v0.1.6`). Taking over a router attached by subnet is now a single `import` at `router_interface_v2.gateway["<subnet>"]` ([takeover](docs/takeover.md)).
